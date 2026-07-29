@@ -50,15 +50,15 @@ def initialize_application():
         loading_dialog.update_progress(40, "멀티프로세싱 초기화 완료", "병렬 처리 준비")
 
     # 메인 애플리케이션 모듈 import
-    from main_app import ExcelSearchApp
+    from main_app import DocsSearchApp
     if loading_dialog:
-        loading_dialog.update_progress(60, "메인 애플리케이션 모듈 로딩 완료", "ExcelSearchApp 클래스")
+        loading_dialog.update_progress(60, "메인 애플리케이션 모듈 로딩 완료", "DocsSearchApp 클래스")
 
     # 메인 창 초기화
     if loading_dialog:
         loading_dialog.update_progress(80, "메인 창 초기화 중...")
 
-    window = ExcelSearchApp(loading_dialog)
+    window = DocsSearchApp(loading_dialog)
 
     if loading_dialog:
         loading_dialog.update_progress(95, "UI 컴포넌트 준비 완료", "메인 창 생성")

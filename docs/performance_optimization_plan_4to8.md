@@ -241,7 +241,7 @@ def search_finished(self):
 
 1. `main.py:16` — `import config` → **pandas를 즉시 로드** (`config.py:3`: `import pandas as pd`)
 2. `main.py:24` — `from PyQt5.QtWidgets import QApplication` → PyQt5 전체 로드
-3. `main.py:53` — `from main_app import ExcelSearchApp` → 나머지 모든 모듈 연쇄 로드
+3. `main.py:53` — `from main_app import DocsSearchApp` → 나머지 모든 모듈 연쇄 로드
 4. `main_app.py:4` — `import pandas as pd` → 이미 로드됨이지만 import 시점에 확인
 5. `main_app.py:13-14` — `import multiprocessing, subprocess` → 시작 시 불필요
 

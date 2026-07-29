@@ -2,7 +2,6 @@ from PyQt5.QtCore import QThread, pyqtSignal
 import multiprocessing as mp
 from concurrent.futures import ProcessPoolExecutor, as_completed, BrokenExecutor
 from typing import List, Tuple, Optional
-import psutil
 import os
 
 from file_processor import process_file, process_file_simple, _set_search_context
@@ -90,38 +89,6 @@ class ParallelSearchWorker(QThread):
         self.last_progress = 0
         self.executor = None
         self.started_processes = set()  # 시작된 프로세스 추적
-        self.initial_excel_processes = set()  # 검색 시작 전 Excel 프로세스
-
-    def get_excel_processes(self):
-        """현재 실행 중인 Excel 프로세스 목록 반환"""
-        excel_processes = set()
-        try:
-            for proc in psutil.process_iter(['pid', 'name']):
-                if proc.info['name'] and 'excel' in proc.info['name'].lower():
-                    excel_processes.add(proc.info['pid'])
-        except Exception:
-            pass  # 프로세스 접근 오류 무시
-        return excel_processes
-
-    def kill_new_excel_processes(self):
-        """검색 시작 후 생성된 Excel 프로세스만 종료"""
-        try:
-            current_excel_processes = self.get_excel_processes()
-            new_processes = current_excel_processes - self.initial_excel_processes
-
-            for pid in new_processes:
-                try:
-                    proc = psutil.Process(pid)
-                    proc.terminate()
-                    # 3초 후에도 종료되지 않으면 강제 종료
-                    try:
-                        proc.wait(timeout=3)
-                    except psutil.TimeoutExpired:
-                        proc.kill()
-                except (psutil.NoSuchProcess, psutil.AccessDenied):
-                    pass  # 프로세스가 이미 종료되었거나 접근 권한 없음
-        except Exception as e:
-            print(f"Excel 프로세스 정리 중 오류: {str(e)}")
 
     def apply_file_and_path_filters(self, files):
         """파일 및 경로 필터링 적용"""
@@ -211,13 +178,6 @@ class ParallelSearchWorker(QThread):
             # 파일 및 경로 필터링 적용
             filtered_files = self.apply_file_and_path_filters(self.files)
 
-            # Excel 파일이 포함된 경우에만 프로세스 스캔 (Step 4: 조건부 psutil)
-            _excel_exts = ('.xls', '.xlsx', '.xlsm', '.xlsb')
-            if any(f.lower().endswith(_excel_exts) for f in filtered_files):
-                self.initial_excel_processes = self.get_excel_processes()
-            else:
-                self.initial_excel_processes = set()
-
             completed_files = 0
             total_files = len(filtered_files)
 
@@ -296,15 +256,10 @@ class ParallelSearchWorker(QThread):
         except Exception as e:
             self.error_occurred.emit("검색 오류", f"병렬 검색 중 예외 발생: {str(e)}")
         finally:
-            # Excel 프로세스 정리 (검색 도중 생성된 것만)
-            self.kill_new_excel_processes()
             self.executor = None
             self.search_completed.emit()
 
     def stop(self):
         """검색 중지"""
         self.is_running = False
-
-        # 즉시 Excel 프로세스 정리
-        self.kill_new_excel_processes()
         # executor는 shutdown하지 않음 — 다음 검색에서 재사용

@@ -248,7 +248,7 @@ def process_file(args) -> Tuple[List, List]:
                 header_row, excluded_headers
             ))
 
-            if os.getenv('EXCEL_FINDER_DEBUG') == '1':
+            if os.getenv('DOCS_FINDER_DEBUG') == '1':
                 debug_info = debug_exclusion_info(header_row, excluded_headers, excluded_if_not_empty)
                 print(f"\n[DEBUG] {os.path.basename(file_path)} 시트 {sheet_name} 제외 처리:")
                 print(f"  제외될 컬럼: {debug_info['excluded_columns']}")

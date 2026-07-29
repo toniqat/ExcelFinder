@@ -57,7 +57,7 @@ splash.show()
 app.processEvents()  # 이벤트 처리하여 스플래시 화면 표시
 
 # UI 초기화 (시간이 오래 걸리는 작업)
-window = ExcelSearchApp()
+window = DocsSearchApp()
 
 # 초기화 완료 후 스플래시 화면 닫기
 splash.finish(window)
@@ -100,7 +100,7 @@ import multiprocessing as mp
 from PyQt5.QtWidgets import QApplication, QSplashScreen
 from PyQt5.QtGui import QPixmap
 from PyQt5.QtCore import Qt
-from main_app import ExcelSearchApp
+from main_app import DocsSearchApp
 import config
 
 if __name__ == '__main__':
@@ -120,7 +120,7 @@ if __name__ == '__main__':
     app.processEvents()  # 이벤트 처리하여 스플래시 화면 표시
     
     # 메인 창 초기화 (시간이 오래 걸리는 작업)
-    window = ExcelSearchApp()
+    window = DocsSearchApp()
     
     # 초기화 완료 후 스플래시 화면 닫고 메인 창 표시
     splash.finish(window)

@@ -8,7 +8,7 @@ from PyQt5.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
                             QTextEdit, QSpinBox, QToolBar, QAction, QCheckBox, QStatusBar,
                             QComboBox, QSplitter, QTreeWidget, QTreeWidgetItem, QMenu,
                             QStyledItemDelegate, QApplication, QStyle, QWidgetAction)
-from PyQt5.QtCore import Qt, QEvent, pyqtSignal, QSize, QProcess, QTimer
+from PyQt5.QtCore import Qt, QEvent, pyqtSignal, QSize, QProcess, QTimer, QThread
 from PyQt5.QtGui import QIcon, QTextDocument, QBrush, QColor, QTextCharFormat, QPainter
 import stat
 
@@ -389,7 +389,7 @@ class FileCollectorWorker(QThread):
         self.files_collected.emit(files)
 
 
-class ExcelSearchApp(QMainWindow):
+class DocsSearchApp(QMainWindow):
     def __init__(self, loading_dialog=None):
         super().__init__()
         self.loading_dialog = loading_dialog
