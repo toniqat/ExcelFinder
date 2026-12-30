@@ -118,6 +118,7 @@ The spec deliberately keeps the build small (~145MB vs ~326MB unoptimized). Do n
 - Implements threaded search operations
 - Handles multiple Excel files simultaneously
 - Reports progress and results back to UI
+- Sends the search settings with every file task. Do not move them to a process global: workers may miss an update
 
 ### LoadingDialog (`loading_dialog.py`)
 - Displays application startup progress

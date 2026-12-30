@@ -132,6 +132,11 @@ if has_excel_files:
 
 ### Step 5. 태스크 피클링 크기 축소
 
+> **Rolled back (2026-12-30).** The settings were put in a process global by submitting one task per worker, but the
+> pool does not guarantee that each worker takes one. The first search after launch listed unrelated rows, and a search
+> right after a stopped one missed rows and used the old keyword. Settings now travel with every file task
+> (`process_file_simple(file_path, ctx)`); sending 200 filters costs about 0.02 ms per file.
+
 **대상 파일:** `src/search_worker.py:190`, `src/file_processor.py:138-139`
 
 **문제:**  

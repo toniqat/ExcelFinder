@@ -126,20 +126,12 @@ def _vectorized_search(df, search_text, exact_match, case_sensitive, excluded_co
     return list(zip(df.index[rows].tolist(), original_cols)), df_str_full
 
 
-# ── 프로세스 전역 검색 컨텍스트 (Step 5) ──────────────────────────
-_SEARCH_CTX: dict = {}
+def process_file_simple(file_path: str, ctx: dict) -> Tuple[List, List]:
+    """Search one file with the settings of the search it belongs to.
 
-
-def _set_search_context(ctx: dict) -> bool:
-    """자식 프로세스의 검색 컨텍스트를 설정. search_worker가 각 워커에 한 번씩 호출."""
-    global _SEARCH_CTX
-    _SEARCH_CTX = ctx
-    return True
-
-
-def process_file_simple(file_path: str) -> Tuple[List, List]:
-    """파일 경로만 받아 프로세스 전역 컨텍스트로 검색. process_file의 간소화된 진입점."""
-    ctx = _SEARCH_CTX
+    ctx travels with every task on purpose. Keeping it in a process global is not safe: the pool gives no
+    guarantee that each worker receives the task that sets it, so a worker could search with old settings.
+    """
     return process_file((
         file_path,
         ctx.get('search_text', ''),

@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed, BrokenExecutor
 from typing import List, Tuple, Optional
 import os
 
-from file_processor import process_file, process_file_simple, _set_search_context
+from file_processor import process_file_simple
 from streaming_search import should_use_streaming, get_optimal_chunk_size
 
 # ── 워커 프로세스 초기화 (Step 2·3) ───────────────────────────────
@@ -185,7 +185,7 @@ class ParallelSearchWorker(QThread):
             executor = get_shared_executor(self.max_workers)
             self.executor = executor
 
-            # 검색 컨텍스트를 모든 워커에 설정 (Step 5: 태스크 피클링 크기 축소)
+            # Settings of this search, sent along with every file
             ctx = {
                 'search_text': self.search_text,
                 'exact_match': self.exact_match,
@@ -196,20 +196,15 @@ class ParallelSearchWorker(QThread):
                 'excluded_files': self.excluded_files,
                 'excluded_sheets': self.excluded_sheets,
             }
-            for f in [executor.submit(_set_search_context, ctx) for _ in range(self.max_workers)]:
-                f.result()
 
-            # 파일 경로만으로 태스크 구성 (Step 5)
             try:
-                futures = {executor.submit(process_file_simple, fp): fp for fp in filtered_files}
+                futures = {executor.submit(process_file_simple, fp, ctx): fp for fp in filtered_files}
             except BrokenExecutor:
                 # 이전 워커 크래시 시 풀 재생성 후 재시도
                 shutdown_shared_executor()
                 executor = get_shared_executor(self.max_workers)
                 self.executor = executor
-                for f in [executor.submit(_set_search_context, ctx) for _ in range(self.max_workers)]:
-                    f.result()
-                futures = {executor.submit(process_file_simple, fp): fp for fp in filtered_files}
+                futures = {executor.submit(process_file_simple, fp, ctx): fp for fp in filtered_files}
 
             # 완료된 작업을 처리
             for future in as_completed(futures):
