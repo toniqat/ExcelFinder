@@ -113,7 +113,7 @@
 
 **개선 방법:**
 
-옵션 A (권장 — 조건부 실행):  
+옵션 A (권장 - 조건부 실행):  
 Excel 관련 기능(파일 잠금 처리)이 실제로 필요한 경우에만 실행.  
 Excel `.xls*` 파일이 검색 대상에 포함된 경우에만 `get_excel_processes()` 호출.
 
@@ -123,7 +123,7 @@ if has_excel_files:
     self.initial_excel_processes = self.get_excel_processes()
 ```
 
-옵션 B (보조 — 캐싱):  
+옵션 B (보조 - 캐싱):  
 이전 스캔 결과를 5초간 캐싱하여 연속 검색 시 재사용.
 
 **기대 효과:** Excel 파일이 없는 검색에서 100~500ms 단축
@@ -151,7 +151,7 @@ Step 3 의 `initializer` 를 활용하여 공유 필터 설정을 프로세스 �
 def _worker_initializer(filter_config: dict):
     global _FILTER_CONFIG
     _FILTER_CONFIG = filter_config
-    # 플러그인·캐시 초기화 ...
+    # 플러그인 / 캐시 초기화 ...
 
 # 태스크 튜플을 (file_path, search_text, exact_match, case_sensitive) 만으로 축소
 tasks = [(fp, search_text, exact_match, case_sensitive) for fp in filtered_files]
@@ -193,12 +193,12 @@ def load_cache(self):
 
 | 우선순위 | Step | 난이도 | 예상 효과 | 사이드 이펙트 위험 |
 |----------|------|--------|-----------|-------------------|
-| 1 | Step 2 — ProcessPool 프리워밍 | 낮음 | 첫 검색 체감 개선 최대 | 낮음 |
-| 2 | Step 3 — Worker initializer | 중간 | 자식 프로세스 초기화 비용 제거 | 중간 (프로세스 재시작 시 재초기화 필요) |
-| 3 | Step 1 — 파일 수집 비동기화 | 중간 | UI 블로킹 완전 제거 | 중간 (검색 흐름 리팩터링 필요) |
-| 4 | Step 4 — psutil 조건부 실행 | 낮음 | 빠른 개선 | 낮음 |
-| 5 | Step 5 — 태스크 피클링 축소 | 중간 | 파일 많을수록 효과 증가 | 중간 (Step 3 선행 필요) |
-| 6 | Step 6 — 캐시 지연 검증 | 낮음 | 반복 검색 초기화 단축 | 낮음 |
+| 1 | Step 2: ProcessPool 프리워밍 | 낮음 | 첫 검색 체감 개선 최대 | 낮음 |
+| 2 | Step 3: Worker initializer | 중간 | 자식 프로세스 초기화 비용 제거 | 중간 (프로세스 재시작 시 재초기화 필요) |
+| 3 | Step 1: 파일 수집 비동기화 | 중간 | UI 블로킹 완전 제거 | 중간 (검색 흐름 리팩터링 필요) |
+| 4 | Step 4: psutil 조건부 실행 | 낮음 | 빠른 개선 | 낮음 |
+| 5 | Step 5: 태스크 피클링 축소 | 중간 | 파일 많을수록 효과 증가 | 중간 (Step 3 선행 필요) |
+| 6 | Step 6: 캐시 지연 검증 | 낮음 | 반복 검색 초기화 단축 | 낮음 |
 
 ---
 

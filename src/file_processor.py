@@ -33,7 +33,7 @@ def _should_exclude_by_filter(text, filter_string):
 
 
 def _matches(str_value: str, search_text: str, exact_match: bool, case_sensitive: bool) -> bool:
-    """검색 조건에 따라 값이 일치하는지 확인 (호환용 — 스트리밍 폴백)"""
+    """검색 조건에 따라 값이 일치하는지 확인 (호환용 - 스트리밍 폴백)"""
     search_text_trimmed = str(search_text).strip()
     if exact_match:
         if case_sensitive:
@@ -119,7 +119,7 @@ def _vectorized_search(df, search_text, exact_match, case_sensitive, excluded_co
             for col in df_str.columns:
                 match_mask[col] = df_str[col].str.contains(search_trimmed, case=False, na=False, regex=False) & valid_mask[col]
 
-    # 매칭 위치 추출 — numpy로 빠르게
+    # 매칭 위치 추출 - numpy로 빠르게
     rows, cols = np.where(match_mask.values)
     # cols는 df_str(subset) 기준이므로 원래 인덱스로 변환
     original_cols = [search_cols[c] for c in cols]
@@ -215,7 +215,7 @@ def process_file(args) -> Tuple[List, List]:
 
             section_iter = iter(sections)
 
-        # 통합 검색 루프 — 모든 포맷에 동일하게 적용
+        # 통합 검색 루프 - 모든 포맷에 동일하게 적용
         for sheet_name, headers, df in section_iter:
             # 시트 필터링
             should_exclude_sheet = any(
@@ -259,7 +259,7 @@ def process_file(args) -> Tuple[List, List]:
                 df_filtered, search_text, exact_match, case_sensitive, excluded_col_set
             )
 
-            # 3) 결과 생성 — 이미 변환된 df_str 재사용 (str() 재변환 없음)
+            # 3) 결과 생성 - 이미 변환된 df_str 재사용 (str() 재변환 없음)
             header_data = [str(h) if h is not None else "" for h in header_row]
             for row_idx, col_idx in matches:
                 try:

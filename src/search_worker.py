@@ -7,7 +7,7 @@ import os
 from file_processor import process_file_simple
 from streaming_search import should_use_streaming, get_optimal_chunk_size
 
-# ── 워커 프로세스 초기화 (Step 2·3) ───────────────────────────────
+# ── 워커 프로세스 초기화 (Step 2, 3) ───────────────────────────────
 def _noop(_=None):
     """프리워밍용 no-op 태스크"""
     return None
@@ -51,7 +51,7 @@ def shutdown_shared_executor():
 
 def warmup_executor(max_workers: int = None) -> None:
     """앱 시작 시 ProcessPool 워커를 미리 스폰.
-    _worker_initializer가 플러그인·캐시 초기화도 함께 수행한다."""
+    _worker_initializer가 플러그인 / 캐시 초기화도 함께 수행한다."""
     if max_workers is None:
         max_workers = max(2, mp.cpu_count() // 2)
     executor = get_shared_executor(max_workers)
@@ -227,7 +227,7 @@ class ParallelSearchWorker(QThread):
                 except BrokenExecutor:
                     # 워커 크래시 시 풀 재생성 후 계속
                     shutdown_shared_executor()
-                    self.error_occurred.emit(current_file_path, "워커 프로세스 크래시 — 풀 재생성됨")
+                    self.error_occurred.emit(current_file_path, "워커 프로세스 크래시 - 풀 재생성됨")
                     continue
 
                 # 결과 처리
@@ -257,4 +257,4 @@ class ParallelSearchWorker(QThread):
     def stop(self):
         """검색 중지"""
         self.is_running = False
-        # executor는 shutdown하지 않음 — 다음 검색에서 재사용
+        # executor는 shutdown하지 않음 - 다음 검색에서 재사용

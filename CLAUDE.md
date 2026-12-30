@@ -94,7 +94,7 @@ DocsFinder is a PyQt5-based desktop application that provides fast and efficient
 - Supports both single-file and directory distribution modes
 
 ### Build Gotcha: locked files in `dist\`
-One run of the built app leaves **5 `DocsFinder.exe` processes** (1 parent + 4 `multiprocessing` children). Closing the window — or killing only the parent PID — orphans the children, which keep handles on `dist\DocsFinder\_internal\*.dll`. `rmdir /s /q dist` then fails per file with "Access is denied", leaving a **half-deleted `dist\` that looks built but is missing packages** (PIL, docx, pptx, pdfminer, lxml, cryptography).
+One run of the built app leaves **5 `DocsFinder.exe` processes** (1 parent + 4 `multiprocessing` children). Closing the window, or killing only the parent PID, orphans the children, which keep handles on `dist\DocsFinder\_internal\*.dll`. `rmdir /s /q dist` then fails per file with "Access is denied", leaving a **half-deleted `dist\` that looks built but is missing packages** (PIL, docx, pptx, pdfminer, lxml, cryptography).
 
 `build.bat` step `[2/4]` handles this: it stops only processes whose image path is under this folder's `dist\`, so a DocsFinder deployed elsewhere keeps running. If cleanup still fails, the script aborts with the locking PIDs listed instead of spamming errors and continuing.
 
@@ -104,7 +104,7 @@ The spec deliberately keeps the build small (~145MB vs ~326MB unoptimized). Do n
 - **Qt runtime is trimmed post-Analysis.** `_excluded_dlls` drops the QML stack and OpenGL/ANGLE fallbacks; `_excluded_qt_plugins` keeps only `qwindows` + the image formats the icons use; translations are limited to ko/en. To restore any of it, remove the entry from the corresponding set in the spec.
   - If the app fails to start on a VM or RDP session with no GPU driver, remove `opengl32sw.dll` from `_excluded_dlls` first.
 - **`excludes`** drops tkinter/matplotlib/scipy/etc. and the unused PyQt5 modules.
-- **UPX is intentionally off** — packed executables draw antivirus/EDR false positives on corporate machines.
+- **UPX is intentionally off** - packed executables draw antivirus/EDR false positives on corporate machines.
 
 ## Key Classes and Components
 
